@@ -1,0 +1,33 @@
+ERÖFFNUNGSTRAINER – Installation
+
+Inhalt des Ordners
+  index.html              die App selbst (alles in einer Datei)
+  manifest.webmanifest    Name und Icons für die Installation
+  sw.js                   Offline-Speicher (Service Worker)
+  icon-*.png, apple-touch-icon.png   App-Symbole
+
+WINDOWS 11 (Laptop) – ohne Internet-Adresse
+  1. Ordner irgendwohin kopieren, z. B. nach Dokumente\Eroeffnungstrainer.
+  2. index.html per Doppelklick öffnen (Edge oder Chrome). Läuft komplett offline.
+  3. Der Ordner darf danach nicht verschoben werden, sonst sind die eigenen Linien weg.
+     Sicherung: in der App unter "Eigene Linien" auf "Sicherung anzeigen" tippen und den Text speichern.
+
+IPHONE 13 mini – braucht einmalig eine HTTPS-Adresse
+  iOS lässt Offline-Apps nur zu, wenn sie einmal von einer Internet-Adresse (https://…) geladen wurden.
+  1. Den ganzen Ordner auf einen kostenlosen Webspace legen, z. B. GitHub Pages oder Netlify Drop.
+  2. Die Adresse in Safari öffnen (nicht in einem anderen Browser).
+  3. Teilen-Symbol -> "Zum Home-Bildschirm" -> Hinzufügen.
+  4. Die App einmal vom Home-Bildschirm starten, solange Netz da ist. Danach geht alles ohne Internet.
+
+WINDOWS 11 – als installierte App (optional, ebenfalls von der HTTPS-Adresse)
+  In Edge: Menü ... -> Apps -> "Diese Website als App installieren".
+
+UPDATES
+  Wenn die App geändert wird, in sw.js die Zahl in CACHE = "eroeffnungstrainer-v1" erhöhen (v2, v3 …),
+  sonst zeigt das Gerät weiter die alte Version.
+
+EIGENE LINIEN
+  Gehören zur gewählten Farbe (Weiß/Schwarz). Eingabe ab Zug 1, deutsch oder englisch:
+  1.e4 e5 2.Sf3 Sc6 3.Lb5 a6
+  Sie werden nur auf dem jeweiligen Gerät gespeichert. Für den Wechsel zwischen iPhone und Laptop
+  die Funktion "Sicherung anzeigen" / "Sicherung laden" nutzen.

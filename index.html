@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eröffnungstrainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eröffnungen">
+<meta name="theme-color" content="#43695d">
+<style>
+:root{--bg:#eef2ef;--ink:#16211e;--mute:#586964;--lt:#e3eae4;--dk:#6f9486;--acc:#c98a12;--good:#2f8f5b;--bad:#c4454f;--card:#fff;--line:#c9d4cd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a18;--ink:#e6eee9;--mute:#97a9a2;--lt:#c4d1c7;--dk:#43695d;--card:#182522;--line:#2b3d38;--good:#58c08a;--bad:#ee7480;--acc:#e3a93a}}
+:root[data-theme="dark"]{--bg:#101a18;--ink:#e6eee9;--mute:#97a9a2;--lt:#c4d1c7;--dk:#43695d;--card:#182522;--line:#2b3d38;--good:#58c08a;--bad:#ee7480;--acc:#e3a93a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font:600 28px/1.1 "Iowan Old Style",Georgia,serif;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.ctl #op{grid-column:1/-1}
+select,button.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.row{display:flex;gap:8px;margin-top:12px}
+button.btn{flex:1;cursor:pointer;font-weight:600}
+button.btn.pri{background:var(--dk);color:#fff;border-color:var(--dk)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:2px solid var(--dk);border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sq{touch-action:manipulation;min-width:0;min-height:0;width:100%;height:100%;position:relative;border:0;padding:0;margin:0;display:grid;place-items:center;font-size:min(9vw,50px);line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@supports (font-size:1cqw){.board{container-type:inline-size}.sq{font-size:9.6cqw}}
+.lt{background:var(--lt)}.dk{background:var(--dk)}
+.sq.lm::before,.sq.sel::before,.sq.hint::before,.sq.bad::before{content:"";position:absolute;inset:0}
+.sq.lm::before{background:rgba(227,169,58,.38)}
+.sq.sel::before{background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 3px var(--acc)}
+.sq.hint::before{box-shadow:inset 0 0 0 4px var(--acc);background:rgba(227,169,58,.3)}
+.sq.bad::before{background:rgba(196,69,79,.5)}
+.p{position:relative;z-index:1;font-family:"Segoe UI Symbol","Apple Symbols",sans-serif}
+.p.w{color:#fff;text-shadow:0 0 2px #000,0 0 1px #000,0 1px 1px #000}
+.p.b{color:#15201d;text-shadow:0 0 1px rgba(255,255,255,.5)}
+.co{position:absolute;font-size:10px;line-height:1;opacity:.7;z-index:1;pointer-events:none}
+.co.r{top:3px;left:3px}.co.f{bottom:3px;right:3px}
+.msg{margin-top:12px;padding:10px 12px;background:var(--card);border-left:5px solid var(--line);border-radius:4px;min-height:48px}
+.msg.good{border-color:var(--good)}.msg.bad{border-color:var(--bad)}
+.mv{margin:10px 0 0;font-size:14px;color:var(--mute);min-height:20px;word-spacing:2px}
+.stat{margin-top:14px;font-size:13px;color:var(--mute)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;margin-bottom:8px;display:block}
+textarea{resize:vertical}
+@media (prefers-reduced-motion:no-preference){.msg{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Eröffnungstrainer</h1>
+  <p class="sub">Du spielst den Repertoirezug, der Computer wählt zufällig eine Antwort aus der Theorie.</p>
+  <div class="ctl">
+    <select id="sd" aria-label="Deine Farbe"></select>
+    <select id="dp" aria-label="Tiefe in Zügen"></select>
+    <select id="op" aria-label="Eröffnung"></select>
+  </div>
+  <div class="board" id="bd"></div>
+  <div class="msg" id="ms" role="status"></div>
+  <p class="mv" id="mv"></p>
+  <div class="row">
+    <button class="btn" id="sol">Lösung zeigen</button>
+    <button class="btn pri" id="nw">Neu starten</button>
+  </div>
+  <p class="stat" id="st"></p>
+  <details>
+    <summary>Eigene Linien</summary>
+    <p class="sub">Gilt für die oben gewählte Farbe. Schreibe die Linie ab Zug 1, deutsch oder englisch: 1.e4 e5 2.Sf3 Sc6 3.Lb5 a6</p>
+    <input id="cn" placeholder="Name der Eröffnung" aria-label="Name der Eröffnung">
+    <textarea id="cl" rows="3" placeholder="1.e4 e5 2.Sf3 Sc6 3.Lb5 a6" aria-label="Linie"></textarea>
+    <div class="row"><button class="btn pri" id="ca">Linie speichern</button><button class="btn" id="cd">Eröffnung löschen</button></div>
+    <p class="stat" id="cm" role="status"></p>
+    <textarea id="ce" rows="3" placeholder="Sicherung: hier erscheint der Text deiner Linien" aria-label="Sicherung"></textarea>
+    <div class="row" style="margin-top:0"><button class="btn" id="cx">Sicherung anzeigen</button><button class="btn" id="ci">Sicherung laden</button></div>
+  </details>
+</main>
+<script>
+const OPEN=[{id:"ita",name:"Italienische Partie (Weiß)",side:"w",lines:[
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1 e8g8 f1e1 a7a6 c4b3 c5a7 h2h3 h7h6 b1d2 f8e8 d2f1 c8e6 b3e6 e8e6",
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 e8g8 e1g1 d7d6 f1e1 a7a6 c4b3 c5a7 h2h3",
+"e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 e8g8 e1g1 d7d5 e4d5 f6d5 f1e1 c8g4"]},
+{id:"qgd",name:"Damengambit (Weiß)",side:"w",lines:[
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 h7h6 g5h4 b7b6 c4d5 f6d5 h4e7 d8e7 c3d5 e6d5 a1c1 c8e6 d1a4 c7c5 a4a3 f8c8 f1e2 b8d7 e1g1 a7a6 f1d1 e7f8 b2b3 d7f6",
+"d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7 a1c1 c7c6 f1d3 d5c4 d3c4 f6d5 g5e7 d8e7 c3e4",
+"d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4 c8f5 e2e3 e7e6 f1c4 f8b4 e1g1 e8g8 d1e2 b8d7 e3e4 f5g6",
+"d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 c7c5 e1g1 a7a6 d1e2 b7b5 c4b3 c8b7 f1d1 b8d7 b1c3 d8b6"]},
+{id:"caro",name:"Caro-Kann (Schwarz)",side:"b",lines:[
+"e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 e4g3 f5g6 h2h4 h7h6 g1f3 b8d7 h4h5 g6h7 f1d3 h7d3 d1d3 e7e6 c1f4 f8b4 c2c3 b4e7 e1c1 g8f6 c1b1 e8g8 f3e5 d8a5",
+"e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 e4g3 f5g6 h2h4 h7h6 g1f3 b8d7 h4h5 g6h7 f1d3 h7d3 d1d3 e7e6 c1d2 g8f6",
+"e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2 c6c5"]},
+{id:"rl",name:"Spanische Partie (Weiß)",side:"w",lines:[
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 h2h3 c6b8 d2d4 b8d7 b1d2 c8b7 b3c2 f8e8 d2f1 e7f8 f1g3 g7g6",
+"e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8 h2h3 c8b7 d2d4 f8e8 b1d2 e7f8 a2a4 h7h6 b3c2 c6b8 b2b3",
+"e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4 e4d6 b5c6 d7c6 d4e5 d6f5 d1d8 e8d8 b1c3 c8d7 b2b3 h7h6 c1b2 d8c8 a1d1 b7b6 c3e2 c6c5 c2c4 d7c6 e2f4 c8b7 f4d5 f5e7"]},
+{id:"lon",name:"Londoner System (Weiß)",side:"w",lines:[
+"d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 g1f3 c7c5 c2c3 b8c6 b1d2 f8d6 f4g3 e8g8 f1d3 b7b6 f3e5 c8b7",
+"d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 g1f3 c7c5 c2c3 b8c6 b1d2 f8d6 f4g3 e8g8 f1d3 b7b6 d1e2 c8b7",
+"d2d4 d7d5 c1f4 c7c5 e2e3 b8c6 c2c3 g8f6 b1d2 e7e6 g1f3 f8d6 f4g3 e8g8 f1d3"]},
+{id:"eng",name:"Englische Eröffnung (Weiß)",side:"w",lines:[
+"c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 d7d5 c4d5 f6d5 f1g2 d5b6 e1g1 f8e7 d2d3 e8g8",
+"c2c4 c7c5 g1f3 g8f6 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 e1g1 e8g8 d2d4 c5d4 f3d4 c6d4 d1d4 d7d6"]},
+{id:"naj",name:"Sizilianisch – Najdorf (Schwarz)",side:"b",lines:[
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 e7e5 d4b3 c8e6 f2f3 f8e7 d1d2 e8g8 e1c1 b8d7 g2g4 b7b5 g4g5 b5b4 c3e2 f6e8",
+"e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1g5 e7e6 f2f4 f8e7 d1f3 d8c7 e1c1 b8d7"]},
+{id:"fra",name:"Französische Verteidigung (Schwarz)",side:"b",lines:[
+"e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 g5e7 d8e7 f2f4 e8g8 g1f3 c7c5 d1d2 b8c6 e1c1 a7a6",
+"e2e4 e7e6 d2d4 d7d5 b1d2 g8f6 e4e5 f6d7 f1d3 c7c5 c2c3 b8c6 g1e2 c5d4 c3d4 f7f6 e5f6 d7f6 e1g1 f8d6",
+"e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3 d8b6 a2a3 c5c4"]},
+{id:"kid",name:"Königsindische Verteidigung (Schwarz)",side:"b",lines:[
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5 c6e7 f3e1 f6d7 c1e3 f7f5 f2f3 f5f4 e3f2 g6g5",
+"d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 d4d5 a7a5 c1g5 h7h6 g5h4 b8a6 f3d2 d8e8 e1g1 f6h7"]},
+{id:"nim",name:"Nimzo-Indische Verteidigung (Schwarz)",side:"b",lines:[
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 e8g8 f1d3 d7d5 g1f3 c7c5 e1g1 b8c6 a2a3 b4c3 b2c3 d5c4 d3c4 d8c7 c4a2 e6e5 h2h3 e5e4 f3h2 c8f5 h2g4 f6g4 h3g4 f5g6",
+"d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 d1c2 e8g8 a2a3 b4c3 c2c3 b7b6 g1f3 c8b7 e2e3 d7d6 b2b4 b8d7 c1b2 a7a5 f1e2 f6e4 c3c2 c7c5 d4c5 b6c5"]}
+];
+const BASE=OPEN.length;
+const G={k:"\u265A",q:"\u265B",r:"\u265C",b:"\u265D",n:"\u265E",p:"\u265F\uFE0E"};
+const $=id=>document.getElementById(id);
+const pos=s=>[s.charCodeAt(0)-97,8-(+s[1])];
+let S={};
+function tree(lines){const root={ch:{}};lines.forEach(l=>{let n=root;l.split(" ").forEach(u=>{n=n.ch[u]=n.ch[u]||{ch:{}}})});return root}
+/*ENGINE*/
+const sqn=(r,c)=>String.fromCharCode(97+c)+(8-r);
+const isW=p=>p!="."&&p==p.toUpperCase();
+const mu=m=>sqn(m[0],m[1])+sqn(m[2],m[3])+m[4];
+const DIR={n:[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]],b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};
+DIR.q=DIR.b.concat(DIR.r);DIR.k=DIR.q;
+function startPos(){return{b:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR".split("/").map(r=>r.replace(/\d/g,n=>".".repeat(n)).split("")),t:"w",c:"KQkq",ep:"-"}}
+function pseudo(P,att){
+ const out=[],w=P.t=="w",b=P.b;
+ const add=(r,c,tr,tc,x)=>out.push([r,c,tr,tc,x||""]);
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const p=b[r][c];if(p=="."||isW(p)!=w)continue;
+  const t=p.toLowerCase();
+  if(t=="p"){
+   const d=w?-1:1,pr=w?0:7;
+   const mv=(tr,tc)=>{if(tr==pr)["q","r","b","n"].forEach(x=>add(r,c,tr,tc,x));else add(r,c,tr,tc)};
+   if(!att&&b[r+d][c]=="."){mv(r+d,c);if(r==(w?6:1)&&b[r+2*d][c]==".")add(r,c,r+2*d,c)}
+   for(const dc of [-1,1]){const tc=c+dc;if(tc<0||tc>7)continue;const q=b[r+d][tc];
+    if(att||(q!="."&&isW(q)!=w)||(q=="."&&P.ep==sqn(r+d,tc)))mv(r+d,tc)}
+  }else{
+   for(const [dr,dc] of DIR[t]){let tr=r+dr,tc=c+dc;
+    while(tr>=0&&tr<8&&tc>=0&&tc<8){const q=b[tr][tc];
+     if(q=="."||isW(q)!=w)add(r,c,tr,tc);
+     if(q!="."||t=="n"||t=="k")break;tr+=dr;tc+=dc}}
+   if(t=="k"&&!att){const row=w?7:0;
+    if(r==row&&c==4){const en=pseudo({...P,t:w?"b":"w"},true);
+     const ok=(cs,empty,safe)=>P.c.includes(cs)&&empty.every(x=>b[row][x]==".")&&!safe.some(x=>en.some(m=>m[2]==row&&m[3]==x));
+     if(ok(w?"K":"k",[5,6],[4,5,6]))add(r,c,row,6);
+     if(ok(w?"Q":"q",[1,2,3],[4,3,2]))add(r,c,row,2)}}
+  }}
+ return out}
+function make(P,m){
+ const b=P.b.map(r=>r.slice()),[r,c,tr,tc,x]=m,p=b[r][c],w=isW(p),t=p.toLowerCase();
+ let ep="-",cs=P.c;
+ if(t=="p"&&c!=tc&&b[tr][tc]==".")b[r][tc]=".";
+ if(t=="p"&&Math.abs(tr-r)==2)ep=sqn((r+tr)/2,c);
+ if(t=="k"&&Math.abs(tc-c)==2){const a=tc>c?7:0,z=tc>c?5:3;b[r][z]=b[r][a];b[r][a]="."}
+ b[tr][tc]=x?(w?x.toUpperCase():x):p;b[r][c]=".";
+ for(const s of [sqn(r,c),sqn(tr,tc)]){
+  if(s=="e1")cs=cs.replace(/[KQ]/g,"");if(s=="e8")cs=cs.replace(/[kq]/g,"");
+  if(s=="h1")cs=cs.replace("K","");if(s=="a1")cs=cs.replace("Q","");
+  if(s=="h8")cs=cs.replace("k","");if(s=="a8")cs=cs.replace("q","")}
+ return{b,t:w?"b":"w",c:cs,ep}}
+function kingAtt(P,side){
+ const w=side=="w";let kr=-1,kc=-1;
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(P.b[r][c]==(w?"K":"k")){kr=r;kc=c}
+ return pseudo({...P,t:w?"b":"w"},true).some(m=>m[2]==kr&&m[3]==kc)}
+function legal(P){return pseudo(P,false).filter(m=>!kingAtt(make(P,m),P.t))}
+function findMove(P,u){return legal(P).find(m=>mu(m)==u)}
+function san(P,m){
+ const [r,c,tr,tc,x]=m,p=P.b[r][c],t=p.toLowerCase(),cap=P.b[tr][tc]!="."||(t=="p"&&c!=tc);
+ let s;
+ if(t=="k"&&Math.abs(tc-c)==2)s=tc>c?"O-O":"O-O-O";
+ else if(t=="p")s=(cap?"abcdefgh"[c]+"x":"")+sqn(tr,tc)+(x?"="+x.toUpperCase():"");
+ else{
+  const o=legal(P).filter(n=>mu(n)!=mu(m)&&P.b[n[0]][n[1]]==p&&n[2]==tr&&n[3]==tc);
+  let d="";
+  if(o.length)d=o.some(n=>n[1]==c)?(o.some(n=>n[0]==r)?"abcdefgh"[c]+(8-r):""+(8-r)):"abcdefgh"[c];
+  s=t.toUpperCase()+d+(cap?"x":"")+sqn(tr,tc)}
+ const Q=make(P,m);
+ if(kingAtt(Q,Q.t))s+=legal(Q).length?"+":"#";
+ return s}
+const de=s=>s.replace(/^[QRBN]/,c=>"DTLS"["QRBN".indexOf(c)]).replace(/=([QRBN])/,(a,c)=>"="+"DTLS"["QRBN".indexOf(c)]);
+const norm=s=>s.replace(/[x+#=!?:-]/g,"").replace(/0/g,"O").replace(/^[DTLS]/,c=>"QRBN"["DTLS".indexOf(c)]).replace(/[DTLS]$/,c=>"QRBN"["DTLS".indexOf(c)]);
+function parseLine(txt){
+ const toks=txt.replace(/\{[^}]*\}|\([^)]*\)/g," ").replace(/\d+\.(\.\.)?/g," ").split(/\s+/).filter(Boolean);
+ let P=startPos();const us=[];
+ for(let i=0;i<toks.length;i++){
+  if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(toks[i]))break;
+  const n=norm(toks[i]);
+  const m=legal(P).find(m=>norm(san(P,m))==n||mu(m)==toks[i].toLowerCase());
+  if(!m)return{err:"Zug "+(i+1)+" („"+toks[i]+"“) ist an dieser Stelle nicht möglich."};
+  us.push(mu(m));P=make(P,m)}
+ return{u:us.join(" ")}}
+/*END*/
+const keys=()=>Object.keys(S.node.ch);
+const turn=()=>(S.ply%2==0)==(S.o.side=="w");
+function msg(t,c){const m=$("ms");m.textContent=t;m.className="msg "+(c||"")}
+function stats(){try{return JSON.parse(localStorage.getItem("opt")||"{}")}catch(e){return {}}}
+function statLine(){const s=stats()[S.o.id]||{runs:0,clean:0};$("st").textContent="Diese Eröffnung: "+s.runs+" Durchgänge, "+s.clean+" fehlerfrei."}
+function start(){
+ const o=OPEN[+$("op").value];
+ S={o,root:tree(o.lines),P:startPos(),ply:0,err:0,last:"",sel:null,hint:"",bad:null,done:false,hist:[],max:2*(+$("dp").value),flip:o.side=="b",busy:false};
+ S.node=S.root;S.b=S.P.b;statLine();render();
+ if(o.side=="b"){S.busy=true;msg("Weiß beginnt …");setTimeout(opp,500)}else msg("Du bist am Zug.")}
+function play(u){const m=findMove(S.P,u);S.hist.push(de(san(S.P,m)));S.P=make(S.P,m);S.b=S.P.b;S.node=S.node.ch[u];S.ply++;S.last=u;S.hint="";S.bad=null;render()}
+function atEnd(){return !keys().length||S.ply>=S.max}
+function opp(){
+ if(atEnd())return fin();
+ const k=keys();play(k[Math.floor(Math.random()*k.length)]);
+ if(atEnd())return fin();
+ S.busy=false;msg("Du bist am Zug.")}
+function fin(){
+ S.done=true;S.busy=false;
+ const all=stats(),s=all[S.o.id]||{runs:0,clean:0};s.runs++;if(!S.err)s.clean++;all[S.o.id]=s;
+ try{localStorage.setItem("opt",JSON.stringify(all))}catch(e){}
+ statLine();
+ msg("Linie beendet – "+(S.err?S.err+(S.err==1?" Fehler":" Fehler"):"fehlerfrei")+". Tippe auf „Neu starten“ für den nächsten Durchgang.",S.err?"":"good")}
+function after(){if(atEnd())return fin();setTimeout(opp,600)}
+function tryMove(u){
+ if(S.node.ch[u]){
+  const main=keys()[0]==u;S.busy=true;play(u);
+  msg(main?"Hauptzug – richtig.":"Spielbarer Zug aus deinem Repertoire – richtig.","good");after()
+ }else{
+  S.err++;S.hint=keys()[0].slice(0,2);S.bad=[u.slice(0,2),u.slice(2,4)];
+  msg(de(san(S.P,findMove(S.P,u)))+" ist kein Repertoirezug. Die markierte Figur ist ein Tipp – versuche es noch einmal.","bad");render()}}
+function solve(){
+ if(S.done||S.busy||!turn())return;
+ S.err++;S.busy=true;play(keys()[0]);msg("Lösung gezeigt: "+S.hist[S.hist.length-1]+" war der Hauptzug.");after()}
+function tap(s){
+ if(S.done||S.busy||!turn())return;
+ S.bad=null;
+ const [c,r]=pos(s),p=S.b[r][c],mine=p!="."&&(p==p.toUpperCase())==(S.o.side=="w");
+ if(S.sel===null){if(mine)S.sel=s}
+ else if(s===S.sel)S.sel=null;
+ else if(mine)S.sel=s;
+ else{const [fc,fr]=pos(S.sel);let u=S.sel+s;
+  if(S.b[fr][fc].toLowerCase()=="p"&&(s[1]=="8"||s[1]=="1"))u+="q";
+  S.sel=null;if(!findMove(S.P,u)){msg("Dieser Zug ist nach den Schachregeln nicht erlaubt.","bad");return render()}return tryMove(u)}
+ render()}
+function render(){
+ let h="";
+ for(let i=0;i<64;i++){
+  let r=Math.floor(i/8),c=i%8;if(S.flip){r=7-r;c=7-c}
+  const s=String.fromCharCode(97+c)+(8-r),p=S.b[r][c];
+  let cl="sq "+((r+c)%2?"dk":"lt");
+  if(S.sel==s)cl+=" sel";
+  if(S.last&&(S.last.slice(0,2)==s||S.last.slice(2,4)==s))cl+=" lm";
+  if(S.hint==s)cl+=" hint";
+  if(S.bad&&S.bad.includes(s))cl+=" bad";
+  h+='<button class="'+cl+'" data-s="'+s+'" aria-label="'+s+(p!="."?" "+p:"")+'">'
+   +(p!="."?'<span class="p '+(p==p.toUpperCase()?"w":"b")+'">'+G[p.toLowerCase()]+"</span>":"")
+   +(i%8==0?'<span class="co r">'+(8-r)+"</span>":"")
+   +(i>=56?'<span class="co f">'+String.fromCharCode(97+c)+"</span>":"")
+   +"</button>"}
+ $("bd").innerHTML=h;
+ $("mv").textContent=S.hist.map((m,i)=>(i%2==0?(i/2+1)+". ":"")+m).join("  ")}
+$("bd").addEventListener("click",e=>{const b=e.target.closest(".sq");if(b)tap(b.dataset.s)});
+$("nw").onclick=start;$("sol").onclick=solve;
+$("op").onchange=start;$("dp").onchange=start;
+reloadCustom();
+$("sd").add(new Option("Ich spiele Weiß","w"));$("sd").add(new Option("Ich spiele Schwarz","b"));
+function fillOp(){const op=$("op");op.innerHTML="";OPEN.forEach((o,i)=>{if(o.side==$("sd").value)op.add(new Option(o.name,i))})}
+$("sd").onchange=()=>{fillOp();start()};
+fillOp();
+for(let n=5;n<=20;n++)$("dp").add(new Option(n+" Züge",n,n==10,n==10));
+function customs(){try{return JSON.parse(localStorage.getItem("optc")||"[]")}catch(e){return []}}
+function saveC(a){try{localStorage.setItem("optc",JSON.stringify(a))}catch(e){}}
+function reloadCustom(){OPEN.length=BASE;customs().forEach(c=>OPEN.push({id:"c"+c.name+c.side,name:"Eigene: "+c.name,side:c.side,lines:c.lines,custom:true,raw:c.name}))}
+function pick(name,side){fillOp();const i=OPEN.findIndex(o=>o.custom&&o.raw==name&&o.side==side);if(i>=0)$("op").value=i;start()}
+$("ca").onclick=()=>{
+ const name=$("cn").value.trim()||"Meine Linie",r=parseLine($("cl").value),cm=$("cm");
+ if(r.err||!r.u){cm.textContent=r.err||"Bitte gib eine Linie ein.";return}
+ const side=$("sd").value,a=customs();let c=a.find(x=>x.name==name&&x.side==side);
+ if(!c)a.push(c={name,side,lines:[]});
+ if(!c.lines.includes(r.u))c.lines.push(r.u);
+ saveC(a);cm.textContent="Gespeichert: "+r.u.split(" ").length+" Halbzüge in „"+name+"“.";
+ $("cl").value="";reloadCustom();pick(name,side)};
+$("cd").onclick=()=>{
+ const o=S.o;if(!o.custom){$("cm").textContent="Wähle zuerst eine eigene Eröffnung in der Liste aus.";return}
+ saveC(customs().filter(x=>!(x.name==o.raw&&x.side==o.side)));reloadCustom();fillOp();start();$("cm").textContent="Gelöscht."};
+$("cx").onclick=()=>{$("ce").value=JSON.stringify(customs())};
+$("ci").onclick=()=>{try{const a=JSON.parse($("ce").value);if(!Array.isArray(a))throw 0;
+ saveC(a.filter(x=>x&&x.name&&x.side&&Array.isArray(x.lines)));reloadCustom();fillOp();start();$("cm").textContent="Sicherung geladen."}
+ catch(e){$("cm").textContent="Der Text ist keine gültige Sicherung."}};
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+start();
+</script>
+</body>
+</html>
